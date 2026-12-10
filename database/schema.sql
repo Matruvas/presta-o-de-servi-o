@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
     phone VARCHAR(20) NULL,
     role ENUM('resident', 'professional', 'admin') NOT NULL DEFAULT 'resident',
     status ENUM('active', 'blocked', 'pending') NOT NULL DEFAULT 'active',
+    auth_version INT UNSIGNED NOT NULL DEFAULT 0,
     email_verified_at DATETIME NULL,
     remember_token VARCHAR(100) NULL,
     reset_token_hash CHAR(64) NULL,
@@ -24,6 +25,7 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_users_email (email),
+    UNIQUE KEY uq_users_phone (phone),
     UNIQUE KEY uq_users_reset_token (reset_token_hash),
     KEY idx_users_role_status (role, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -283,6 +285,18 @@ CREATE TABLE IF NOT EXISTS settings (
     PRIMARY KEY (id),
     UNIQUE KEY uq_settings_key (setting_key),
     KEY idx_settings_group (setting_group)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS auth_attempts (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    action ENUM('login', 'password_reset') NOT NULL,
+    subject_hash CHAR(64) NOT NULL,
+    ip_hash CHAR(64) NOT NULL,
+    attempted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_auth_attempts_action_subject_time (action, subject_hash, attempted_at),
+    KEY idx_auth_attempts_action_ip_time (action, ip_hash, attempted_at),
+    KEY idx_auth_attempts_attempted_at (attempted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO categories (name, slug, description, icon, status, sort_order) VALUES

@@ -33,6 +33,7 @@ function getDatabaseConnection(): PDO
     ]);
 
     $connection->exec('SET SESSION sql_mode = "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"');
+    $connection->exec("SET time_zone = '+00:00'");
 
     return $connection;
 }

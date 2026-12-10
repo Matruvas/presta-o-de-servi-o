@@ -76,4 +76,6 @@ return [
     'timezone' => envValue('APP_TIMEZONE', 'America/Sao_Paulo'),
     'base_url' => rtrim((string) envValue('APP_BASE_URL', ''), '/'),
     'debug' => (bool) envValue('APP_DEBUG', false),
+    'session_idle_timeout' => max(300, (int) envValue('SESSION_IDLE_TIMEOUT', 1800)),
+    'session_absolute_timeout' => max(1800, (int) envValue('SESSION_ABSOLUTE_TIMEOUT', 43200)),
 ];
