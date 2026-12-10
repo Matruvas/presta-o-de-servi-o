@@ -1,17 +1,15 @@
 -- Auth hardening migration for databases created before Phase 3.
--- Before applying the unique phone key, inspect duplicate values below and
--- resolve them manually without deleting accounts:
+-- Apply this migration once. It contains no DELETE, DROP, TRUNCATE, or data
+-- rewrite statements. The unique phone index is first so duplicate values
+-- cause the migration to stop before any other schema change:
 -- SELECT phone, COUNT(*) AS occurrences FROM users
 -- WHERE phone IS NOT NULL GROUP BY phone HAVING COUNT(*) > 1;
---
--- Apply this migration once. Existing reset-token columns are already present
--- in the original schema.
-
-ALTER TABLE users
-    ADD COLUMN auth_version INT UNSIGNED NOT NULL DEFAULT 0 AFTER status;
 
 ALTER TABLE users
     ADD UNIQUE KEY uq_users_phone (phone);
+
+ALTER TABLE users
+    ADD COLUMN auth_version INT UNSIGNED NOT NULL DEFAULT 0 AFTER status;
 
 CREATE TABLE IF NOT EXISTS auth_attempts (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

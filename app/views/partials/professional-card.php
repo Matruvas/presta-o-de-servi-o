@@ -1,4 +1,5 @@
 <?php
+$photoPath = publicProfessionalPhoto($professional['profile_photo'] ?? null);
 $professionalName = (string) ($professional['professional_name'] ?? '');
 $professionalSlug = (string) ($professional['slug'] ?? '');
 $categoryNames = (string) ($professional['category_names'] ?? '');
@@ -8,11 +9,19 @@ $location = trim(implode(', ', array_filter([
 ])));
 $rating = number_format((float) ($professional['average_rating'] ?? 0), 1, ',', '.');
 $reviewCount = (int) ($professional['review_count'] ?? 0);
+$description = isset($professional['description']) ? normalizePublicText((string) $professional['description'], 130) : '';
+$whatsappUrl = isset($professional['whatsapp'])
+    ? publicWhatsAppUrl((string) $professional['whatsapp'], $professionalName, (string) ($appConfig['name'] ?? 'Prestadores Locais'))
+    : null;
 ?>
 <article class="professional-card">
     <a href="/profissional.php?slug=<?= urlencode($professionalSlug) ?>" aria-label="Ver perfil de <?= htmlspecialchars($professionalName, ENT_QUOTES, 'UTF-8') ?>">
         <div class="professional-card-cover">
-            <?= iconSvg('tools') ?>
+            <?php if ($photoPath !== null): ?>
+                <img src="<?= htmlspecialchars($photoPath, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($professionalName, ENT_QUOTES, 'UTF-8') ?>" loading="lazy">
+            <?php else: ?>
+                <?= iconSvg('tools') ?>
+            <?php endif; ?>
         </div>
         <div class="professional-card-body">
             <div class="professional-card-heading">
@@ -22,12 +31,18 @@ $reviewCount = (int) ($professional['review_count'] ?? 0);
             <?php if ($categoryNames !== ''): ?>
                 <p class="professional-card-category"><?= htmlspecialchars($categoryNames, ENT_QUOTES, 'UTF-8') ?></p>
             <?php endif; ?>
+            <?php if ($description !== ''): ?>
+                <p class="professional-card-description"><?= htmlspecialchars($description, ENT_QUOTES, 'UTF-8') ?></p>
+            <?php endif; ?>
             <div class="professional-meta">
                 <?php if ($location !== ''): ?>
                     <span><?= iconSvg('map-pin') ?> <?= htmlspecialchars($location, ENT_QUOTES, 'UTF-8') ?></span>
                 <?php endif; ?>
                 <span><?= $reviewCount === 1 ? '1 avaliação' : $reviewCount . ' avaliações' ?></span>
             </div>
+            <?php if ($whatsappUrl !== null): ?>
+                <a class="card-whatsapp" href="<?= htmlspecialchars($whatsappUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer"><?= iconSvg('whatsapp') ?> WhatsApp</a>
+            <?php endif; ?>
         </div>
     </a>
 </article>

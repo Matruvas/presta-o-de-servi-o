@@ -118,7 +118,10 @@ function authenticateUser(PDO $database, string $email, string $password): array
         return ['success' => false, 'limited' => false];
     }
 
-    if (authAttemptCount($database, 'login', $subjectHash, $ipHash, 15) >= 5) {
+    if (
+        authAttemptCountBySubject($database, 'login', $subjectHash, 15) >= 5
+        || authAttemptCountByIp($database, 'login', $ipHash, 15) >= 30
+    ) {
         return ['success' => false, 'limited' => true];
     }
 
@@ -128,18 +131,26 @@ function authenticateUser(PDO $database, string $email, string $password): array
     );
     $statement->execute(['email' => $email]);
     $user = $statement->fetch();
+    static $dummyPasswordHash = null;
+    $dummyPasswordHash ??= password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
 
     if (
         !is_array($user)
         || $user['status'] !== 'active'
-        || !password_verify($password, (string) $user['password_hash'])
     ) {
+        password_verify($password, $dummyPasswordHash);
         recordAuthAttempt($database, 'login', $subjectHash, $ipHash);
 
         return ['success' => false, 'limited' => false];
     }
 
-    clearAuthAttempts($database, 'login', $subjectHash, $ipHash);
+    if (!password_verify($password, (string) $user['password_hash'])) {
+        recordAuthAttempt($database, 'login', $subjectHash, $ipHash);
+
+        return ['success' => false, 'limited' => false];
+    }
+
+    clearAuthAttemptsBySubject($database, 'login', $subjectHash);
 
     if (password_needs_rehash((string) $user['password_hash'], PASSWORD_DEFAULT)) {
         $rehash = $database->prepare('UPDATE users SET password_hash = :hash WHERE id = :id');
@@ -235,13 +246,34 @@ function roleHome(string $role): string
     };
 }
 
+function isValidPasswordResetBaseUrl(string $baseUrl, string $environment): bool
+{
+    $parts = parse_url($baseUrl);
+
+    return $baseUrl !== ''
+        && is_array($parts)
+        && !empty($parts['host'])
+        && !isset($parts['user'])
+        && !isset($parts['pass'])
+        && !isset($parts['query'])
+        && !isset($parts['fragment'])
+        && (
+            strtolower((string) ($parts['scheme'] ?? '')) === 'https'
+            || $environment !== 'production'
+        )
+        && preg_match('/[\r\n]/', $baseUrl) !== 1;
+}
+
 function requestPasswordReset(PDO $database, string $email): void
 {
     $normalizedEmail = normalizeEmail($email);
     $subjectHash = hash('sha256', $normalizedEmail);
     $ipHash = clientIpHash();
 
-    if (authAttemptCount($database, 'password_reset', $subjectHash, $ipHash, 60) >= 3) {
+    if (
+        authAttemptCountBySubject($database, 'password_reset', $subjectHash, 60) >= 3
+        || authAttemptCountByIp($database, 'password_reset', $ipHash, 60) >= 10
+    ) {
         return;
     }
 
@@ -271,8 +303,8 @@ function requestPasswordReset(PDO $database, string $email): void
     ]);
 
     $baseUrl = (string) envValue('APP_BASE_URL', '');
-    if ($baseUrl === '') {
-        throw new RuntimeException('APP_BASE_URL precisa estar configurada para envio de e-mail.');
+    if (!isValidPasswordResetBaseUrl($baseUrl, (string) envValue('APP_ENV', 'production'))) {
+        throw new RuntimeException('APP_BASE_URL precisa ser uma URL base HTTPS valida em producao.');
     }
 
     $resetUrl = $baseUrl . '/redefinir-senha.php?token=' . urlencode($token);

@@ -5,6 +5,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/../app/services/auth_validation.php';
 require_once __DIR__ . '/../app/services/auth_service.php';
 require_once __DIR__ . '/../app/helpers/security.php';
+require_once __DIR__ . '/../app/middleware/auth.php';
+require_once __DIR__ . '/../app/services/rate_limiter.php';
 
 $failures = [];
 $assert = static function (bool $condition, string $message) use (&$failures): void {
@@ -63,6 +65,67 @@ $assert(isset($invalidRegistration['errors']['password_confirmation']), 'Passwor
 $assert(
     isset(validateNewPassword('short', 'short')['password']),
     'Password reset strength validation'
+);
+$assert(roleHome('resident') === '/', 'Resident redirect target');
+$assert(roleHome('professional') === '/painel/index.php', 'Professional redirect target');
+$assert(roleHome('admin') === '/admin/index.php', 'Admin redirect target');
+$assert(
+    isValidPasswordResetBaseUrl('https://example.test', 'production'),
+    'HTTPS password reset base URL accepted in production'
+);
+$assert(
+    !isValidPasswordResetBaseUrl('http://example.test', 'production'),
+    'HTTP password reset base URL rejected in production'
+);
+$assert(
+    isValidPasswordResetBaseUrl('http://localhost:8080', 'development'),
+    'Local HTTP password reset base URL accepted in development'
+);
+$assert(
+    !isValidPasswordResetBaseUrl('https://user:pass@example.test', 'production'),
+    'Credential-bearing password reset base URL rejected'
+);
+
+$approvalDatabase = new PDO('sqlite::memory:', null, null, [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+]);
+$approvalDatabase->exec(
+    'CREATE TABLE professionals (user_id INTEGER PRIMARY KEY, status TEXT NOT NULL)'
+);
+$approvalDatabase->exec(
+    "INSERT INTO professionals (user_id, status) VALUES (10, 'pending'), (11, 'approved'), (12, 'blocked')"
+);
+$assert(!isApprovedProfessional($approvalDatabase, 10), 'Pending professional is not approved');
+$assert(isApprovedProfessional($approvalDatabase, 11), 'Approved professional status');
+$assert(!isApprovedProfessional($approvalDatabase, 12), 'Blocked professional is not approved');
+$assert(!isApprovedProfessional($approvalDatabase, 13), 'Missing professional is not approved');
+
+$rateDatabase = new PDO('sqlite::memory:', null, null, [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+]);
+$rateDatabase->exec(
+    'CREATE TABLE auth_attempts (
+        action TEXT NOT NULL,
+        subject_hash TEXT NOT NULL,
+        ip_hash TEXT NOT NULL,
+        attempted_at TEXT NOT NULL
+    )'
+);
+for ($attempt = 0; $attempt < 5; $attempt++) {
+    recordAuthAttempt($rateDatabase, 'login', 'email-hash-' . $attempt, 'shared-ip-hash');
+}
+$assert(
+    authAttemptCountByIp($rateDatabase, 'login', 'shared-ip-hash', 15) === 5,
+    'Login rate limit counts attempts by IP on the server'
+);
+clearAuthAttemptsBySubject($rateDatabase, 'login', 'email-hash-0');
+$assert(
+    authAttemptCountBySubject($rateDatabase, 'login', 'email-hash-0', 15) === 0,
+    'Successful login clears the authenticated account rate-limit attempts'
+);
+$assert(
+    authAttemptCountByIp($rateDatabase, 'login', 'shared-ip-hash', 15) === 4,
+    'Successful login preserves rate-limit attempts for other accounts on the IP'
 );
 
 session_start();
