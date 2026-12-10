@@ -1,0 +1,4 @@
+.env
+*.log
+storage/logs/*
+public_html/uploads/*
