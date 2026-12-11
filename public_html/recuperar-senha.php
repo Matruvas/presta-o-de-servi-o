@@ -54,13 +54,13 @@ require __DIR__ . '/../app/views/partials/header.php';
                 <div class="form-alert form-alert-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
             <?php endif; ?>
 
-            <form class="auth-form" method="post" action="/recuperar-senha.php" data-auth-form>
+            <form class="auth-form" method="post" action="<?= htmlspecialchars(appUrl('/recuperar-senha.php'), ENT_QUOTES, 'UTF-8') ?>" data-auth-form>
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                 <label for="recover-email">E-mail</label>
                 <input id="recover-email" name="email" type="email" autocomplete="email" maxlength="190" required>
                 <button class="button button-primary auth-submit" type="submit">Enviar instruções</button>
             </form>
-            <p class="auth-bottom"><a href="/login.php">Voltar para entrar</a></p>
+            <p class="auth-bottom"><a href="<?= htmlspecialchars(appUrl('/login.php'), ENT_QUOTES, 'UTF-8') ?>">Voltar para entrar</a></p>
         </section>
     </div>
 </main>

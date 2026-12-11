@@ -5,7 +5,7 @@ $loggedInUser = $_SESSION['auth'] ?? null;
 ?>
 <header class="site-header" data-header>
     <div class="container header-inner">
-        <a class="brand" href="/" aria-label="<?= htmlspecialchars($appConfig['name'], ENT_QUOTES, 'UTF-8') ?> — Página inicial">
+        <a class="brand" href="<?= htmlspecialchars(appUrl('/'), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars($appConfig['name'], ENT_QUOTES, 'UTF-8') ?> — Página inicial">
             <span class="brand-mark" aria-hidden="true">
                 <span></span><span></span><span></span>
             </span>
@@ -19,35 +19,35 @@ $loggedInUser = $_SESSION['auth'] ?? null;
         </button>
 
         <nav class="primary-nav" id="primary-navigation" aria-label="Navegação principal" data-nav>
-            <a class="<?= $currentPage === 'profissionais.php' ? 'is-active' : '' ?>" href="/profissionais.php">Encontrar profissional</a>
-            <a href="/#categorias">Categorias</a>
-            <a href="/cadastro.php?tipo=profissional">Sou profissional</a>
+            <a class="<?= $currentPage === 'profissionais.php' ? 'is-active' : '' ?>" href="<?= htmlspecialchars(appUrl('/profissionais.php'), ENT_QUOTES, 'UTF-8') ?>">Encontrar profissional</a>
+            <a href="<?= htmlspecialchars(appUrl('/#categorias'), ENT_QUOTES, 'UTF-8') ?>">Categorias</a>
+            <a href="<?= htmlspecialchars(appUrl('/cadastro.php?tipo=profissional'), ENT_QUOTES, 'UTF-8') ?>">Sou profissional</a>
             <div class="mobile-nav-actions">
                 <?php if (is_array($loggedInUser)): ?>
-                    <a class="button button-ghost" href="<?= $loggedInUser['role'] === 'admin' ? '/admin/index.php' : ($loggedInUser['role'] === 'professional' ? '/painel/index.php' : '/') ?>">Minha conta</a>
-                    <form action="/logout.php" method="post">
+                    <a class="button button-ghost" href="<?= htmlspecialchars(appUrl($loggedInUser['role'] === 'admin' ? '/admin/index.php' : ($loggedInUser['role'] === 'professional' ? '/painel/index.php' : '/')), ENT_QUOTES, 'UTF-8') ?>">Minha conta</a>
+                    <form action="<?= htmlspecialchars(appUrl('/logout.php'), ENT_QUOTES, 'UTF-8') ?>" method="post">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                         <button class="button button-primary" type="submit">Sair</button>
                     </form>
                 <?php else: ?>
-                    <a class="button button-ghost" href="/login.php">Entrar</a>
-                    <a class="button button-primary" href="/cadastro.php">Criar conta</a>
+                    <a class="button button-ghost" href="<?= htmlspecialchars(appUrl('/login.php'), ENT_QUOTES, 'UTF-8') ?>">Entrar</a>
+                    <a class="button button-primary" href="<?= htmlspecialchars(appUrl('/cadastro.php'), ENT_QUOTES, 'UTF-8') ?>">Criar conta</a>
                 <?php endif; ?>
             </div>
         </nav>
 
         <div class="header-actions">
             <?php if (is_array($loggedInUser)): ?>
-                <a class="button button-ghost" href="<?= $loggedInUser['role'] === 'admin' ? '/admin/index.php' : ($loggedInUser['role'] === 'professional' ? '/painel/index.php' : '/') ?>">
+                <a class="button button-ghost" href="<?= htmlspecialchars(appUrl($loggedInUser['role'] === 'admin' ? '/admin/index.php' : ($loggedInUser['role'] === 'professional' ? '/painel/index.php' : '/')), ENT_QUOTES, 'UTF-8') ?>">
                     <?= htmlspecialchars((string) ($loggedInUser['name'] ?? 'Minha conta'), ENT_QUOTES, 'UTF-8') ?>
                 </a>
-                <form action="/logout.php" method="post">
+                <form action="<?= htmlspecialchars(appUrl('/logout.php'), ENT_QUOTES, 'UTF-8') ?>" method="post">
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                     <button class="button button-primary button-small" type="submit">Sair</button>
                 </form>
             <?php else: ?>
-                <a class="button button-ghost" href="/login.php">Entrar</a>
-                <a class="button button-primary button-small" href="/cadastro.php">Criar conta</a>
+                <a class="button button-ghost" href="<?= htmlspecialchars(appUrl('/login.php'), ENT_QUOTES, 'UTF-8') ?>">Entrar</a>
+                <a class="button button-primary button-small" href="<?= htmlspecialchars(appUrl('/cadastro.php'), ENT_QUOTES, 'UTF-8') ?>">Criar conta</a>
             <?php endif; ?>
         </div>
     </div>

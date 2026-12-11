@@ -15,7 +15,7 @@ $whatsappUrl = isset($professional['whatsapp'])
     : null;
 ?>
 <article class="professional-card">
-    <a href="/profissional.php?slug=<?= urlencode($professionalSlug) ?>" aria-label="Ver perfil de <?= htmlspecialchars($professionalName, ENT_QUOTES, 'UTF-8') ?>">
+    <a href="<?= htmlspecialchars(appUrl('/profissional.php?slug=' . urlencode($professionalSlug)), ENT_QUOTES, 'UTF-8') ?>" aria-label="Ver perfil de <?= htmlspecialchars($professionalName, ENT_QUOTES, 'UTF-8') ?>">
         <div class="professional-card-cover">
             <?php if ($photoPath !== null): ?>
                 <img src="<?= htmlspecialchars($photoPath, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($professionalName, ENT_QUOTES, 'UTF-8') ?>" loading="lazy">

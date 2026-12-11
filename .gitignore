@@ -2,3 +2,4 @@
 *.log
 storage/logs/*
 public_html/uploads/*
+!public_html/uploads/.htaccess

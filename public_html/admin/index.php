@@ -33,12 +33,12 @@ require __DIR__ . '/../../app/views/partials/header.php';
 <main class="panel-page">
     <div class="container panel-layout">
         <aside class="panel-sidebar-nav"><p>Administração</p><nav>
-            <a href="/admin/index.php">Dashboard</a>
-            <a href="/admin/profissionais.php">Profissionais</a>
-            <a href="/admin/usuarios.php">Usuários</a>
-            <a href="/admin/categorias.php">Categorias</a>
-            <a href="/admin/avaliacoes.php">Avaliações</a>
-            <a href="/admin/configuracoes.php">Configurações</a>
+            <a href="<?= htmlspecialchars(appUrl('/admin/index.php'), ENT_QUOTES, 'UTF-8') ?>">Dashboard</a>
+            <a href="<?= htmlspecialchars(appUrl('/admin/profissionais.php'), ENT_QUOTES, 'UTF-8') ?>">Profissionais</a>
+            <a href="<?= htmlspecialchars(appUrl('/admin/usuarios.php'), ENT_QUOTES, 'UTF-8') ?>">Usuários</a>
+            <a href="<?= htmlspecialchars(appUrl('/admin/categorias.php'), ENT_QUOTES, 'UTF-8') ?>">Categorias</a>
+            <a href="<?= htmlspecialchars(appUrl('/admin/avaliacoes.php'), ENT_QUOTES, 'UTF-8') ?>">Avaliações</a>
+            <a href="<?= htmlspecialchars(appUrl('/admin/configuracoes.php'), ENT_QUOTES, 'UTF-8') ?>">Configurações</a>
         </nav></aside>
         <section class="panel-content">
             <div class="section-header"><div><p class="eyebrow">Área administrativa</p><h1 class="section-heading">Dashboard</h1></div></div>

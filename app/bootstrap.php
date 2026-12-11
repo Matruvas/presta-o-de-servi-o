@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 $appConfig = require __DIR__ . '/config/app.php';
+require_once __DIR__ . '/helpers/url.php';
 
 date_default_timezone_set($appConfig['timezone']);
 
@@ -27,7 +28,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_name('prestadores_session');
     session_set_cookie_params([
         'lifetime' => 0,
-        'path' => '/',
+        'path' => appBasePath() !== '' ? appBasePath() : '/',
         'secure' => $isHttps,
         'httponly' => true,
         'samesite' => 'Lax',

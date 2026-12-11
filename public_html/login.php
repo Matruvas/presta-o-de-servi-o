@@ -60,20 +60,20 @@ require __DIR__ . '/../app/views/partials/header.php';
                 <div class="form-alert form-alert-error" role="alert"><?= htmlspecialchars($errors['_form'], ENT_QUOTES, 'UTF-8') ?></div>
             <?php endif; ?>
 
-            <form class="auth-form" method="post" action="/login.php" data-auth-form>
+            <form class="auth-form" method="post" action="<?= htmlspecialchars(appUrl('/login.php'), ENT_QUOTES, 'UTF-8') ?>" data-auth-form>
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                 <label for="login-email">E-mail</label>
                 <input id="login-email" name="email" type="email" autocomplete="username" maxlength="190" required value="<?= htmlspecialchars($email, ENT_QUOTES, 'UTF-8') ?>">
 
                 <div class="label-row">
                     <label for="login-password">Senha</label>
-                    <a href="/recuperar-senha.php">Esqueci minha senha</a>
+                    <a href="<?= htmlspecialchars(appUrl('/recuperar-senha.php'), ENT_QUOTES, 'UTF-8') ?>">Esqueci minha senha</a>
                 </div>
                 <input id="login-password" name="password" type="password" autocomplete="current-password" required>
 
                 <button class="button button-primary auth-submit" type="submit">Entrar</button>
             </form>
-            <p class="auth-bottom">Ainda não tem conta? <a href="/cadastro.php">Criar conta</a></p>
+            <p class="auth-bottom">Ainda não tem conta? <a href="<?= htmlspecialchars(appUrl('/cadastro.php'), ENT_QUOTES, 'UTF-8') ?>">Criar conta</a></p>
         </section>
     </div>
 </main>

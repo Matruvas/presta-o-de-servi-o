@@ -54,6 +54,8 @@ CREATE TABLE IF NOT EXISTS professionals (
     description TEXT NULL,
     profile_photo VARCHAR(255) NULL,
     whatsapp VARCHAR(20) NOT NULL,
+    contact_email VARCHAR(190) NULL,
+    contact_email_public TINYINT(1) NOT NULL DEFAULT 0,
     phone VARCHAR(20) NULL,
     address VARCHAR(255) NULL,
     neighborhood VARCHAR(120) NULL,
@@ -61,14 +63,17 @@ CREATE TABLE IF NOT EXISTS professionals (
     state CHAR(2) NOT NULL DEFAULT '',
     zip_code VARCHAR(12) NULL,
     regions_served TEXT NULL,
+    specialties TEXT NULL,
+    business_hours TEXT NULL,
     status ENUM('pending', 'approved', 'rejected', 'blocked') NOT NULL DEFAULT 'pending',
+    suspended_from_status ENUM('pending', 'approved', 'rejected') NULL,
     is_featured TINYINT(1) NOT NULL DEFAULT 0,
     is_available TINYINT(1) NOT NULL DEFAULT 1,
     average_rating DECIMAL(3,2) NOT NULL DEFAULT 0.00,
     review_count INT UNSIGNED NOT NULL DEFAULT 0,
     approved_at DATETIME NULL,
     approved_by BIGINT UNSIGNED NULL,
-    rejection_reason VARCHAR(255) NULL,
+    rejection_reason VARCHAR(500) NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
@@ -99,6 +104,7 @@ CREATE TABLE IF NOT EXISTS services (
     description TEXT NULL,
     price_from DECIMAL(10,2) NULL,
     price_unit VARCHAR(40) NULL,
+    billing_type ENUM('quote', 'fixed', 'hourly', 'daily', 'visit') NOT NULL DEFAULT 'quote',
     status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -117,6 +123,22 @@ CREATE TABLE IF NOT EXISTS professional_photos (
     PRIMARY KEY (id),
     KEY idx_professional_photos_professional (professional_id, sort_order),
     CONSTRAINT fk_professional_photos_professional FOREIGN KEY (professional_id) REFERENCES professionals(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS professional_status_history (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    professional_id BIGINT UNSIGNED NOT NULL,
+    admin_user_id BIGINT UNSIGNED NOT NULL,
+    previous_status ENUM('pending', 'approved', 'rejected', 'blocked') NOT NULL,
+    new_status ENUM('pending', 'approved', 'rejected', 'blocked') NOT NULL,
+    reason VARCHAR(500) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_professional_status_history_professional (professional_id, created_at),
+    CONSTRAINT fk_professional_status_history_professional
+        FOREIGN KEY (professional_id) REFERENCES professionals(id) ON DELETE CASCADE,
+    CONSTRAINT fk_professional_status_history_admin
+        FOREIGN KEY (admin_user_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS reviews (

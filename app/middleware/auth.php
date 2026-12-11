@@ -31,7 +31,7 @@ function requireAuthenticatedRole(array $allowedRoles, bool $requireApprovedProf
         http_response_code(403);
         echo '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Acesso negado</title>';
         echo '<main><h1>Acesso negado</h1><p>Sua conta nao tem permissao para acessar esta area.</p>';
-        echo '<a href="/">Voltar ao inicio</a></main></html>';
+        echo '<a href="' . htmlspecialchars(appUrl('/'), ENT_QUOTES, 'UTF-8') . '">Voltar ao inicio</a></main></html>';
         exit;
     }
 
@@ -44,7 +44,7 @@ function requireAuthenticatedRole(array $allowedRoles, bool $requireApprovedProf
         echo '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Perfil aguardando aprovação</title>';
         echo '<main><h1>Perfil aguardando aprovação</h1>';
         echo '<p>Esta área ficará disponível após a aprovação do seu perfil profissional.</p>';
-        echo '<a href="/painel/perfil.php">Revisar meu perfil</a></main></html>';
+        echo '<a href="' . htmlspecialchars(appUrl('/painel/perfil.php'), ENT_QUOTES, 'UTF-8') . '">Revisar meu perfil</a></main></html>';
         exit;
     }
 

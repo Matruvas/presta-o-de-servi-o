@@ -2,19 +2,20 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/url.php';
+
 function publicProfessionalPhoto(?string $path): ?string
 {
     if ($path === null || trim($path) === '') {
         return null;
     }
 
-    $path = str_replace('\\', '/', trim($path));
-    $allowedPrefixes = ['uploads/profissionais/', '/uploads/profissionais/', 'assets/'];
-
-    foreach ($allowedPrefixes as $prefix) {
-        if (str_starts_with($path, $prefix)) {
-            return '/' . ltrim($path, '/');
-        }
+    $path = ltrim(str_replace('\\', '/', trim($path)), '/');
+    if (preg_match('#^uploads/(?:profissionais|trabalhos)/[A-Za-z0-9][A-Za-z0-9._-]{0,200}\.(?:jpe?g|png|webp)$#D', $path)) {
+        return appUrl('/' . $path);
+    }
+    if (str_starts_with($path, 'assets/') && !str_contains($path, '..')) {
+        return appUrl('/' . $path);
     }
 
     return null;

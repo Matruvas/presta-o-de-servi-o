@@ -52,6 +52,8 @@ try {
                 p.profile_photo, p.average_rating, p.review_count,
                 COALESCE(GROUP_CONCAT(DISTINCT c.name SEPARATOR ', '), '') AS category_names
          FROM professionals p
+         INNER JOIN users public_user ON public_user.id = p.user_id
+             AND public_user.status = 'active' AND public_user.role = 'professional'
          LEFT JOIN professional_categories pc ON pc.professional_id = p.id
          LEFT JOIN categories c ON c.id = pc.category_id
          WHERE p.status = 'approved' AND p.is_available = 1
@@ -65,6 +67,8 @@ try {
                 p.profile_photo, p.average_rating, p.review_count,
                 COALESCE(GROUP_CONCAT(DISTINCT c.name SEPARATOR ', '), '') AS category_names
          FROM professionals p
+         INNER JOIN users public_user ON public_user.id = p.user_id
+             AND public_user.status = 'active' AND public_user.role = 'professional'
          LEFT JOIN professional_categories pc ON pc.professional_id = p.id
          LEFT JOIN categories c ON c.id = pc.category_id
          WHERE p.status = 'approved' AND p.is_available = 1
@@ -98,7 +102,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                 <h1 id="hero-title">Encontre o profissional certo para <span>cada necessidade.</span></h1>
                 <p class="hero-lead">Pesquise serviços, compare perfis aprovados e converse diretamente pelo WhatsApp.</p>
 
-                <form class="search-panel" action="/profissionais.php" method="get" role="search" data-professional-search>
+                <form class="search-panel" action="<?= htmlspecialchars(appUrl('/profissionais.php'), ENT_QUOTES, 'UTF-8') ?>" method="get" role="search" data-professional-search>
                     <label class="search-field">
                         <span class="sr-only">O que você procura?</span>
                         <?= iconSvg('search') ?>
@@ -146,7 +150,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                     <h2 id="categories-title">Explore por categoria</h2>
                     <p>Encontre rapidamente o tipo de serviço que você precisa.</p>
                 </div>
-                <a class="section-link" href="/profissionais.php">Ver todos <?= iconSvg('arrow-right') ?></a>
+                <a class="section-link" href="<?= htmlspecialchars(appUrl('/profissionais.php'), ENT_QUOTES, 'UTF-8') ?>">Ver todos <?= iconSvg('arrow-right') ?></a>
             </div>
 
             <div class="category-grid">
@@ -156,7 +160,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                     $categorySlug = (string) $category['slug'];
                     $iconName = (string) ($category['icon'] ?: 'tools');
                     ?>
-                    <a class="category-card" href="/categoria.php?slug=<?= urlencode($categorySlug) ?>" aria-label="Ver <?= htmlspecialchars($categoryName, ENT_QUOTES, 'UTF-8') ?>">
+                    <a class="category-card" href="<?= htmlspecialchars(appUrl('/categoria.php?slug=' . urlencode($categorySlug)), ENT_QUOTES, 'UTF-8') ?>" aria-label="Ver <?= htmlspecialchars($categoryName, ENT_QUOTES, 'UTF-8') ?>">
                         <span class="category-icon"><?= iconSvg($iconName) ?></span>
                         <strong><?= htmlspecialchars($categoryName, ENT_QUOTES, 'UTF-8') ?></strong>
                     </a>
@@ -172,7 +176,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                     <h2 id="featured-title">Profissionais em destaque</h2>
                     <p>Perfis aprovados pela plataforma e disponíveis para atendimento.</p>
                 </div>
-                <a class="section-link" href="/profissionais.php?destaque=1">Ver perfil em destaque <?= iconSvg('arrow-right') ?></a>
+                <a class="section-link" href="<?= htmlspecialchars(appUrl('/profissionais.php?destaque=1'), ENT_QUOTES, 'UTF-8') ?>">Ver perfil em destaque <?= iconSvg('arrow-right') ?></a>
             </div>
 
             <div class="professional-grid">
@@ -182,7 +186,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                             <span class="empty-state-icon"><?= iconSvg('user') ?></span>
                             <h3>Nenhum profissional publicado ainda</h3>
                             <p>Os primeiros perfis aprovados aparecerão nesta área automaticamente.</p>
-                            <a class="button button-primary" href="/cadastro.php?tipo=profissional">Cadastrar profissional</a>
+                            <a class="button button-primary" href="<?= htmlspecialchars(appUrl('/cadastro.php?tipo=profissional'), ENT_QUOTES, 'UTF-8') ?>">Cadastrar profissional</a>
                         </div>
                     </div>
                 <?php else: ?>
@@ -201,7 +205,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                     <h2 id="rated-title">Mais bem avaliados</h2>
                     <p>Classificados pelas avaliações aprovadas dos moradores.</p>
                 </div>
-                <a class="section-link" href="/profissionais.php?ordem=avaliacao">Ordenar por avaliação <?= iconSvg('arrow-right') ?></a>
+                <a class="section-link" href="<?= htmlspecialchars(appUrl('/profissionais.php?ordem=avaliacao'), ENT_QUOTES, 'UTF-8') ?>">Ordenar por avaliação <?= iconSvg('arrow-right') ?></a>
             </div>
 
             <div class="professional-grid">
@@ -269,7 +273,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                     <h2 id="cta-title">É profissional e quer receber novos contatos?</h2>
                     <p>Crie seu perfil, informe seus serviços e aguarde a aprovação da plataforma.</p>
                 </div>
-                <a class="button button-light" href="/cadastro.php?tipo=profissional">Cadastrar meu serviço <?= iconSvg('arrow-right') ?></a>
+                <a class="button button-light" href="<?= htmlspecialchars(appUrl('/cadastro.php?tipo=profissional'), ENT_QUOTES, 'UTF-8') ?>">Cadastrar meu serviço <?= iconSvg('arrow-right') ?></a>
             </div>
         </div>
     </section>

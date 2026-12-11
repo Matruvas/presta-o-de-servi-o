@@ -29,6 +29,7 @@ function iconSvg(string $name, string $className = 'icon'): string
         'heart' => '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"></path>',
         'whatsapp' => '<path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.1-4.7A8.5 8.5 0 1 1 20.5 11.5Z"></path><path d="M8.5 8.5c.5 3 2.5 5 5.5 6.5l1.5-1.5 2 1-.5 2c-4.5.5-8.5-3-9-7.5l.5-.5Z"></path>',
         'clock' => '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>',
+        'image' => '<rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path>',
     ];
 
     $body = $icons[$name] ?? $icons['search'];

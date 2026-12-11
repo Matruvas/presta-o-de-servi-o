@@ -73,7 +73,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                 <div class="form-alert form-alert-error" role="alert"><?= htmlspecialchars($errors['_form'], ENT_QUOTES, 'UTF-8') ?></div>
             <?php endif; ?>
 
-            <form class="auth-form" method="post" action="/cadastro.php" data-auth-form>
+            <form class="auth-form" method="post" action="<?= htmlspecialchars(appUrl('/cadastro.php'), ENT_QUOTES, 'UTF-8') ?>" data-auth-form>
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
 
                 <label for="register-role">Quero me cadastrar como</label>
@@ -106,7 +106,7 @@ require __DIR__ . '/../app/views/partials/header.php';
 
                 <button class="button button-primary auth-submit" type="submit">Criar conta</button>
             </form>
-            <p class="auth-bottom">Já tem cadastro? <a href="/login.php">Entrar</a></p>
+            <p class="auth-bottom">Já tem cadastro? <a href="<?= htmlspecialchars(appUrl('/login.php'), ENT_QUOTES, 'UTF-8') ?>">Entrar</a></p>
         </section>
     </div>
 </main>

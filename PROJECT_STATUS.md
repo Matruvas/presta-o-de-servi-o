@@ -179,9 +179,7 @@ Status: revisão realizada; problemas identificados corrigidos sem executar alte
 
 ## Próxima etapa
 
-Aguardar autorização explícita para iniciar a Fase 4. Não iniciar a Fase 4 até autorização.
-
-Aguardar aprovação da Fase 2. A Fase 3 só será iniciada após aprovação explícita.
+A Fase 4 foi autorizada e implementada. Aguardar avaliação e aprovação explícita antes de iniciar a Fase 5.
 
 ## Revisão corretiva das funcionalidades existentes
 
@@ -220,3 +218,139 @@ Status: revisão e correções estruturais concluídas; não inicia a Fase 4.
 - Validar operações administrativas e atualização de indicadores em MySQL.
 - Validar execução do schema/migração e dados de produção com backup.
 - Validar entrega de e-mail SMTP e links reais de recuperação.
+
+## Fase 4 — Gestão completa de profissionais
+
+Status: implementação concluída para avaliação; testes integrados com MySQL/MariaDB e HTTP autenticado dependem da configuração do ambiente. A Fase 5 não foi iniciada.
+
+### Funcionalidades entregues
+- Perfil profissional: edição de nome, apresentação, telefone/WhatsApp, e-mail de contato com autorização pública explícita, cidade/UF/bairro, regiões atendidas, disponibilidade, especialidades, horários, categorias e foto.
+- Serviços: criação, edição, exclusão, ativação/desativação, preço inicial opcional e modalidade de cobrança (`quote`, `fixed`, `hourly`, `daily`, `visit`), com verificação de propriedade no backend.
+- Portfólio: upload JPEG/PNG/WebP por conteúdo detectado, limite de 5 MB e dimensões, nomes aleatórios, legendas, ordenação e exclusão protegida por propriedade.
+- Painel profissional: indicadores reais de serviços, categorias, fotos e avaliações, além do estado de aprovação/rejeição/suspensão e justificativa disponível.
+- Moderação: busca, filtros e paginação de profissionais; tela de detalhes com aprovação, rejeição justificada, suspensão e reativação que restaura o estado anterior; histórico de transições e registro administrativo.
+- A publicação pública exige perfil aprovado e disponível, usuário ativo e função `professional`. Contato por e-mail só é exibido quando autorizado.
+- CSRF, validação no servidor, PDO preparado, escape de saída e validação de uploads foram preservados ou aplicados nos formulários/ações modificados.
+
+### Arquivos criados
+- `app/services/professional_management.php`
+- `database/migrations/2026_12_10_professional_management.sql`
+- `public_html/admin/profissional.php`
+- `public_html/painel/portfolio.php`
+- `tests/professional_management_test.php`
+- `public_html/uploads/.htaccess` (proteção contra execução/listagem; exceção adicionada ao `.gitignore` para que o arquivo seja versionado)
+
+### Arquivos modificados
+- `.gitignore`
+- `PROJECT_STATUS.md`
+- `app/helpers/icons.php`
+- `app/helpers/public_data.php`
+- `app/views/partials/panel-nav.php`
+- `database/schema.sql`
+- `public_html/admin/profissionais.php`
+- `public_html/assets/css/app.css`
+- `public_html/assets/js/app.js`
+- `public_html/categoria.php`
+- `public_html/index.php`
+- `public_html/painel/index.php`
+- `public_html/painel/perfil.php`
+- `public_html/painel/servicos.php`
+- `public_html/profissionais.php`
+- `public_html/profissional.php`
+
+### Banco e aplicação da migração
+- O schema de instalação nova foi atualizado. Em banco existente, aplicar `database/migrations/2026_12_10_professional_management.sql` uma única vez, depois da migração de autenticação da Fase 3.
+- A migração acrescenta campos de contato/privacidade, especialidades, horários, estado anterior à suspensão e tipo de cobrança; amplia o limite da justificativa e cria histórico administrativo. Não contém `DROP`, `DELETE` ou `TRUNCATE`.
+- Fazer backup integral e validar previamente a versão/estrutura atual do schema. A migração contém `ALTER TABLE ... ADD COLUMN` não idempotentes; não reaplicar em banco já migrado. Nenhum SQL foi executado durante esta etapa.
+
+### Testes e verificações
+- Aprovado: `php -l` em todos os 41 arquivos PHP.
+- Aprovado: `php tests/professional_management_test.php` e `php tests/auth_validation_test.php`.
+- Aprovado: `node --check public_html/assets/js/app.js` e `git diff --check`.
+- Aprovado: smoke test HTTP com status 200 para homepage, busca/listagem, categoria, login e cadastro de profissional.
+- Aprovado: inspeção no navegador da homepage em desktop e viewport CSS de 390 px, sem overflow horizontal; as rotas públicas de busca, categoria, login e cadastro também renderizaram em 390 px. O navegador não registrou erros de console nem exceções JavaScript.
+- Aprovado: menu responsivo abriu e atualizou `aria-expanded` para `true`.
+- Não executado: operações persistidas de perfil/categorias/serviços/portfólio/moderação, ownership entre contas e migração SQL; requerem MySQL/MariaDB configurado e contas de teste.
+- Não executado: inspeção visual autenticada de painel profissional e administração em tablet/celular; as páginas exigem banco e sessão reais. Não declarar estas telas integradas como aprovadas.
+
+### Limitações e pendências
+- O arquivo `.env` não está configurado com `DB_DATABASE`/`DB_USERNAME`; o probe PDO retornou `Configuracao do banco de dados incompleta`, portanto não houve conexão. Cadastro/edição persistidos, CRUD, ownership com duas contas, migração, moderação transacional e consultas públicas precisam de testes de integração em banco configurado.
+- Uploads precisam de teste HTTP autenticado no Apache/PHP da hospedagem; o GD não está instalado, portanto a aplicação valida o conteúdo, mas não reencoda/limpa metadados da imagem.
+- SMTP não é usado nesta fase; a validação de e-mail real continua dependente da configuração já documentada na Fase 3.
+- As telas novas foram preparadas com os estilos responsivos existentes, mas uma inspeção visual autenticada em desktop/tablet/celular depende de sessão e dados de teste reais. Nenhum dado profissional fictício foi adicionado ao banco.
+- Nenhum dado de banco foi alterado. Aguardar aprovação desta fase antes de qualquer trabalho da Fase 5.
+
+## Auditoria final corretiva da Fase 4
+
+Status: correção de integridade aplicada; esta auditoria não inicia a Fase 5.
+
+### Problema encontrado e correção
+- Revisão externa confirmou que suspender um perfil rejeitado podia gravar `NULL` em `rejection_reason`; ao reativar, o status `rejected` voltava sem a justificativa original.
+- A atualização agora preserva a justificativa atual quando o novo status é `blocked` ou quando um status rejeitado é restaurado. Uma nova rejeição substitui a justificativa por uma nova; aprovação limpa justificativas de rejeição. O motivo de suspensão continua sendo gravado separadamente no campo `reason` do histórico e no log administrativo.
+- A operação continua transacional: atualização do profissional, histórico de status e log administrativo são persistidos na mesma transação; falha em qualquer etapa causa rollback.
+- Testes automatizados cobrem rejeição de pendente, suspensão/reativação de aprovado, suspensão/reativação de rejeitado e preservação independente dos motivos.
+
+### URLs e implantação em subpasta
+- Foi criado `app/helpers/url.php` com `appBasePath()` e `appUrl()`, derivados do caminho de `APP_BASE_URL`; caminhos internos rejeitam destinos externos, CRLF e travessia de diretório.
+- Links, ações de formulários, assets, imagens públicas e redirecionamentos foram migrados para o helper. Cookies de sessão usam o caminho da aplicação. Links externos permanecem inalterados.
+- `tests/url_test.php` verifica geração na raiz e no caminho simulado `/marketplace`, incluindo assets/imagens e rejeição de URLs externas/travessia. Esta validação exercita a geração de URLs; não substitui um teste de implantação no virtual host/subpasta da hospedagem.
+
+### Extensões PHP e imagens
+- Ambiente verificado: PHP 8.4.28; `PDO`, `pdo_mysql`, `mbstring`, `fileinfo`, `openssl`, `session`, `iconv` e `pdo_sqlite` disponíveis.
+- `gd` e `imagick` não estão instaladas e não são necessárias pelo código atual. `pdo_sqlite` é necessário somente para os testes automatizados que usam banco em memória.
+- Uploads conferem MIME pelo Fileinfo e formato/dimensões por `getimagesize`, limite de 5 MB e 24 MP, aceitam JPEG/PNG/WebP e usam 32 bytes aleatórios no nome. A propriedade é conferida pelo ID do profissional no registro antes de edição/exclusão; paths de arquivo gerenciados são restringidos a diretórios e nomes previstos.
+- Não há reencodificação nem remoção de metadados. `public_html/uploads/.htaccess` desabilita listagem/CGI e força entrega estática dos formatos aceitos em Apache, desde que as diretivas `.htaccess` estejam habilitadas. `.htaccess` não protege em Nginx; a configuração do servidor deve negar execução/listagem e servir esses arquivos como conteúdo estático antes de publicar.
+
+### Banco de dados e migrações
+- `database/schema.sql` é o schema consolidado para banco novo; não é procedimento de upgrade para banco existente.
+- Para banco existente anterior à Fase 3: backup, verificação de duplicidade do telefone, migração `2026_12_10_auth_security.sql` uma única vez e depois `2026_12_10_professional_management.sql` uma única vez.
+- Para banco que já recebeu a migração de autenticação: aplicar somente a migração da Fase 4, se ainda pendente. Se já aplicada, não reaplicar. Ambas contêm alterações de schema não idempotentes (`ADD COLUMN`); não executar sem comparar o estado do banco.
+- As migrações não contêm `DROP`, `DELETE` ou `TRUNCATE`. Nenhuma migração foi executada durante esta auditoria e nenhum dado de produção foi alterado.
+- Os detalhes de hospedagem, extensões, URL-base, Apache/Nginx e procedimento de migração foram registrados em `README.md`.
+
+### Segurança revisada
+- O achado confirmado foi a perda da justificativa, corrigida conforme descrito. A revisão também verificou os pontos solicitados de CSRF, consultas PDO preparadas, escape de saída, autorização administrativa, propriedade de registros e arquivos, exposição pública de contatos e proteção dos uploads; nenhum outro problema comprovado foi identificado neste escopo.
+- A defesa de uploads via `.htaccess` é específica para Apache e não deve ser apresentada como proteção para Nginx. A ausência de GD/Imagick significa que conteúdo não é reencodado.
+
+### Arquivos criados nesta auditoria
+- `README.md`
+- `app/helpers/url.php`
+- `tests/url_test.php`
+
+### Arquivos modificados nesta auditoria
+- `PROJECT_STATUS.md`
+- `app/bootstrap.php`
+- `app/helpers/public_data.php`
+- `app/helpers/security.php`
+- `app/middleware/auth.php`
+- `app/services/professional_management.php`
+- `app/views/partials/admin-nav.php`
+- `app/views/partials/footer.php`
+- `app/views/partials/head.php`
+- `app/views/partials/header.php`
+- `app/views/partials/panel-nav.php`
+- `app/views/partials/professional-card.php`
+- `public_html/admin/index.php`
+- `public_html/admin/profissionais.php`
+- `public_html/admin/profissional.php`
+- `public_html/cadastro.php`
+- `public_html/categoria.php`
+- `public_html/index.php`
+- `public_html/login.php`
+- `public_html/painel/index.php`
+- `public_html/painel/perfil.php`
+- `public_html/painel/servicos.php`
+- `public_html/profissionais.php`
+- `public_html/profissional.php`
+- `public_html/recuperar-senha.php`
+- `public_html/redefinir-senha.php`
+- `tests/professional_management_test.php`
+
+### Testes desta auditoria
+- Aprovados: `php -l` em todos os 43 arquivos PHP; `php tests/auth_validation_test.php`, `php tests/professional_management_test.php` e `php tests/url_test.php`; `node --check public_html/assets/js/app.js`; `git diff --check`.
+- Testes de imagem incluem conteúdo MIME real, payload de script, metadados manipulados, limite de tamanho e dimensão máxima; os testes de moderação cobrem as transições e preservação de justificativas descritas acima.
+- Aprovado: teste de geração de rotas na raiz e em subpasta simulada por `APP_BASE_URL`.
+- Aprovado: smoke test HTTP na raiz para homepage, busca, categoria, login e cadastro (HTTP 200); CSS e JavaScript também retornaram HTTP 200. No navegador, viewport de 390 px sem overflow horizontal, menu responsivo abriu e não houve erros de console/JavaScript.
+- Aprovado: verificação local das extensões listadas acima; GD/Imagick ausentes e não requeridas.
+- Pendentes: transações reais e migrações em MySQL/MariaDB; operações autenticadas de perfil/moderação/upload; confirmação de regras `.htaccess` no Apache da hospedagem ou política equivalente no Nginx; teste real de implantação sob subpasta.
+- Nenhum teste foi considerado aprovado sem execução. Aguardar autorização antes de iniciar a Fase 5.

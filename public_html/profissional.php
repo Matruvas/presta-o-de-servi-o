@@ -18,6 +18,8 @@ try {
     $statement = $database->prepare(
         "SELECT p.*, COALESCE(GROUP_CONCAT(DISTINCT c.name SEPARATOR ', '), '') AS category_names
          FROM professionals p
+         INNER JOIN users public_user ON public_user.id = p.user_id
+             AND public_user.status = 'active' AND public_user.role = 'professional'
          LEFT JOIN professional_categories pc ON pc.professional_id = p.id
          LEFT JOIN categories c ON c.id = pc.category_id
          WHERE p.slug = :slug
@@ -32,7 +34,7 @@ try {
         $professionalId = (int) $professional['id'];
 
         $servicesStatement = $database->prepare(
-            "SELECT title, description, price_from, price_unit
+            "SELECT title, description, price_from, price_unit, billing_type
              FROM services
              WHERE professional_id = :professional_id AND status = 'active'
              ORDER BY title ASC"
@@ -79,7 +81,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                     <span class="empty-state-icon"><?= iconSvg('user') ?></span>
                     <h1 class="section-heading">Perfil não encontrado</h1>
                     <p>Este profissional pode não estar publicado ou o endereço pode estar incorreto.</p>
-                    <a class="button button-primary" href="/profissionais.php">Encontrar profissionais</a>
+                    <a class="button button-primary" href="<?= htmlspecialchars(appUrl('/profissionais.php'), ENT_QUOTES, 'UTF-8') ?>">Encontrar profissionais</a>
                 </div>
             </div>
         <?php else: ?>
@@ -135,6 +137,20 @@ require __DIR__ . '/../app/views/partials/header.php';
                             </section>
                         <?php endif; ?>
 
+                        <?php if (!empty($professional['specialties'])): ?>
+                            <section class="profile-section">
+                                <h2>Especialidades</h2>
+                                <p><?= nl2br(htmlspecialchars((string) $professional['specialties'], ENT_QUOTES, 'UTF-8')) ?></p>
+                            </section>
+                        <?php endif; ?>
+
+                        <?php if (!empty($professional['business_hours'])): ?>
+                            <section class="profile-section">
+                                <h2>Horários de atendimento</h2>
+                                <p><?= nl2br(htmlspecialchars((string) $professional['business_hours'], ENT_QUOTES, 'UTF-8')) ?></p>
+                            </section>
+                        <?php endif; ?>
+
                         <section class="profile-section">
                             <h2>Serviços</h2>
                             <?php if ($services === []): ?>
@@ -149,14 +165,23 @@ require __DIR__ . '/../app/views/partials/header.php';
                                                     <p><?= htmlspecialchars(normalizePublicText((string) $service['description'], 220), ENT_QUOTES, 'UTF-8') ?></p>
                                                 <?php endif; ?>
                                             </div>
-                                            <?php if ($service['price_from'] !== null): ?>
-                                                <strong>A partir de R$ <?= number_format((float) $service['price_from'], 2, ',', '.') ?><?= $service['price_unit'] ? ' / ' . htmlspecialchars((string) $service['price_unit'], ENT_QUOTES, 'UTF-8') : '' ?></strong>
-                                            <?php endif; ?>
+                                            <?php
+                                            $billingLabels = ['quote' => 'A combinar', 'fixed' => 'Preço fixo', 'hourly' => 'Por hora', 'daily' => 'Por diária', 'visit' => 'Por visita'];
+                                            $billingLabel = $billingLabels[$service['billing_type'] ?? 'quote'] ?? 'A combinar';
+                                            ?>
+                                            <strong><?php if ($service['price_from'] !== null): ?>A partir de R$ <?= number_format((float) $service['price_from'], 2, ',', '.') ?> · <?php endif; ?><?= htmlspecialchars($billingLabel, ENT_QUOTES, 'UTF-8') ?><?= !empty($service['price_unit']) ? ' · ' . htmlspecialchars((string) $service['price_unit'], ENT_QUOTES, 'UTF-8') : '' ?></strong>
                                         </article>
                                     <?php endforeach; ?>
                                 </div>
                             <?php endif; ?>
                         </section>
+
+                        <?php if ($professional['contact_email_public'] && filter_var((string) ($professional['contact_email'] ?? ''), FILTER_VALIDATE_EMAIL)): ?>
+                            <section class="profile-section">
+                                <h2>E-mail de contato</h2>
+                                <p><a href="mailto:<?= htmlspecialchars((string) $professional['contact_email'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string) $professional['contact_email'], ENT_QUOTES, 'UTF-8') ?></a></p>
+                            </section>
+                        <?php endif; ?>
 
                         <?php if ($photos !== []): ?>
                             <section class="profile-section">

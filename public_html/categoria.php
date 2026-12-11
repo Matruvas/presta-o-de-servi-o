@@ -28,6 +28,8 @@ try {
         $countStatement = $database->prepare(
             "SELECT COUNT(DISTINCT p.id)
              FROM professionals p
+             INNER JOIN users public_user ON public_user.id = p.user_id
+                 AND public_user.status = 'active' AND public_user.role = 'professional'
              INNER JOIN professional_categories pc ON pc.professional_id = p.id
              WHERE pc.category_id = :category_id
                AND p.status = 'approved' AND p.is_available = 1"
@@ -43,6 +45,8 @@ try {
                     p.average_rating, p.review_count,
                     COALESCE(GROUP_CONCAT(DISTINCT c.name SEPARATOR ', '), '') AS category_names
              FROM professionals p
+             INNER JOIN users public_user ON public_user.id = p.user_id
+                 AND public_user.status = 'active' AND public_user.role = 'professional'
              INNER JOIN professional_categories selected_pc
                ON selected_pc.professional_id = p.id
               AND selected_pc.category_id = :category_id
@@ -85,7 +89,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                     <span class="empty-state-icon"><?= iconSvg('tools') ?></span>
                     <h2>Categoria não encontrada</h2>
                     <p>Escolha uma categoria ativa ou consulte todos os profissionais.</p>
-                    <a class="button button-primary" href="/profissionais.php">Ver todos os profissionais</a>
+                    <a class="button button-primary" href="<?= htmlspecialchars(appUrl('/profissionais.php'), ENT_QUOTES, 'UTF-8') ?>">Ver todos os profissionais</a>
                 </div>
             </div>
         <?php elseif ($professionals === []): ?>
@@ -94,7 +98,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                     <span class="empty-state-icon"><?= iconSvg('tools') ?></span>
                     <h2>Nenhum profissional disponível</h2>
                     <p>Esta categoria ainda não possui perfis aprovados e ativos.</p>
-                    <a class="button button-primary" href="/profissionais.php">Ver outras categorias</a>
+                    <a class="button button-primary" href="<?= htmlspecialchars(appUrl('/profissionais.php'), ENT_QUOTES, 'UTF-8') ?>">Ver outras categorias</a>
                 </div>
             </div>
         <?php else: ?>
@@ -107,7 +111,7 @@ require __DIR__ . '/../app/views/partials/header.php';
             <?php if ($totalPages > 1): ?>
                 <nav class="pagination" aria-label="Paginação da categoria">
                     <?php for ($pageLink = 1; $pageLink <= $totalPages; $pageLink++): ?>
-                        <a class="<?= $pageLink === $pageNumber ? 'is-active' : '' ?>" href="/categoria.php?<?= htmlspecialchars(http_build_query(['slug' => $slug, 'pagina' => $pageLink]), ENT_QUOTES, 'UTF-8') ?>" <?= $pageLink === $pageNumber ? 'aria-current="page"' : '' ?>><?= $pageLink ?></a>
+                        <a class="<?= $pageLink === $pageNumber ? 'is-active' : '' ?>" href="<?= htmlspecialchars(appUrl('/categoria.php?' . http_build_query(['slug' => $slug, 'pagina' => $pageLink])), ENT_QUOTES, 'UTF-8') ?>" <?= $pageLink === $pageNumber ? 'aria-current="page"' : '' ?>><?= $pageLink ?></a>
                     <?php endfor; ?>
                 </nav>
             <?php endif; ?>

@@ -1601,7 +1601,8 @@ a {
 }
 
 .panel-form input,
-.panel-form textarea {
+.panel-form textarea,
+.panel-form select {
     width: 100%;
     margin-top: 6px;
     padding: 11px 12px;
@@ -1728,6 +1729,166 @@ a {
 
 .admin-row form {
     margin: 0;
+}
+
+.profile-photo-preview {
+    width: 112px;
+    height: 112px;
+}
+
+.upload-preview:empty {
+    display: none;
+}
+
+.upload-preview img {
+    width: min(100%, 360px);
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.portfolio-grid {
+    align-items: start;
+}
+
+.portfolio-item {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.portfolio-item figure {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    margin: 0;
+    border-radius: 9px;
+    background: var(--surface-alt);
+}
+
+.portfolio-caption-form {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.portfolio-caption-form input {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #d5dce7;
+    border-radius: 8px;
+}
+
+.portfolio-item .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.portfolio-item .row-actions form {
+    flex: 1 1 auto;
+}
+
+.portfolio-item .row-actions button {
+    width: 100%;
+    padding-inline: 8px;
+    font-size: 12px;
+}
+
+.admin-professional-filters {
+    grid-template-columns: minmax(0, 1fr) 220px auto auto;
+}
+
+.admin-rejection-reason {
+    margin-top: 7px !important;
+    color: #912018 !important;
+}
+
+.admin-professional-summary {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.admin-professional-summary h2,
+.admin-professional-summary p {
+    margin: 4px 0;
+}
+
+.admin-profile-photo {
+    width: 100px;
+    height: 100px;
+    flex: 0 0 auto;
+    object-fit: cover;
+    border-radius: 16px;
+    background: var(--surface-alt);
+}
+
+.admin-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.detail-list {
+    display: grid;
+    grid-template-columns: minmax(140px, .7fr) minmax(0, 1.3fr);
+    gap: 8px 14px;
+    margin: 0;
+}
+
+.detail-list dt {
+    color: var(--ink-500);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.detail-list dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.moderation-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.moderation-actions form {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.moderation-actions label {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.moderation-actions textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d5dce7;
+    border-radius: 9px;
+    resize: vertical;
+}
+
+.plain-list {
+    padding-left: 20px;
+}
+
+.plain-list li + li {
+    margin-top: 8px;
 }
 
 @media (max-width: 1060px) {
@@ -2108,5 +2269,40 @@ a {
 
     .admin-row {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 820px) {
+    .admin-professional-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .admin-professional-filters,
+    .moderation-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-list {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+
+    .detail-list dd {
+        margin-bottom: 8px;
+    }
+
+    .admin-professional-summary {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .portfolio-item .row-actions {
+        flex-direction: column;
     }
 }

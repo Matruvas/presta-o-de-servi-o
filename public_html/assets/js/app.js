@@ -56,4 +56,41 @@
             }
         });
     });
+
+    document.querySelectorAll('[data-image-preview-input]').forEach((input) => {
+        if (!(input instanceof HTMLInputElement)) {
+            return;
+        }
+
+        const preview = document.querySelector(input.dataset.imagePreviewInput);
+        if (!(preview instanceof HTMLElement)) {
+            return;
+        }
+
+        let currentUrl = null;
+        input.addEventListener('change', () => {
+            const file = input.files?.[0];
+            if (!file) {
+                return;
+            }
+
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                input.setCustomValidity('Selecione uma imagem JPEG, PNG ou WebP.');
+                input.reportValidity();
+                input.value = '';
+                return;
+            }
+
+            input.setCustomValidity('');
+            if (currentUrl !== null) {
+                URL.revokeObjectURL(currentUrl);
+            }
+            currentUrl = URL.createObjectURL(file);
+            preview.replaceChildren();
+            const image = document.createElement('img');
+            image.src = currentUrl;
+            image.alt = 'Pré-visualização da nova foto de perfil';
+            preview.append(image);
+        });
+    });
 })();

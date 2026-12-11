@@ -82,9 +82,9 @@ require __DIR__ . '/../app/views/partials/header.php';
                 <?php if (!isset($errors['_form'])): ?>
                     <div class="form-alert form-alert-error" role="alert"><?= htmlspecialchars($errors['token'] ?? 'Este link de recuperação é inválido ou expirou.', ENT_QUOTES, 'UTF-8') ?></div>
                 <?php endif; ?>
-                <p class="auth-bottom"><a href="/recuperar-senha.php">Solicitar novo link</a></p>
+                <p class="auth-bottom"><a href="<?= htmlspecialchars(appUrl('/recuperar-senha.php'), ENT_QUOTES, 'UTF-8') ?>">Solicitar novo link</a></p>
             <?php else: ?>
-                <form class="auth-form" method="post" action="/redefinir-senha.php" data-auth-form>
+                <form class="auth-form" method="post" action="<?= htmlspecialchars(appUrl('/redefinir-senha.php'), ENT_QUOTES, 'UTF-8') ?>" data-auth-form>
                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') ?>">
                     <input type="hidden" name="token" value="<?= htmlspecialchars($token, ENT_QUOTES, 'UTF-8') ?>">
                     <label for="new-password">Nova senha</label>

@@ -37,7 +37,7 @@ function consumeFlashMessage(): ?array
 
 function redirectTo(string $path): never
 {
-    header('Location: ' . $path, true, 303);
+    header('Location: ' . appUrl($path), true, 303);
     exit;
 }
 

@@ -31,6 +31,8 @@ try {
                    p.average_rating, p.review_count,
                    COALESCE(GROUP_CONCAT(DISTINCT c.name SEPARATOR ', '), '') AS category_names
             FROM professionals p
+            INNER JOIN users public_user ON public_user.id = p.user_id
+                AND public_user.status = 'active' AND public_user.role = 'professional'
             LEFT JOIN professional_categories pc ON pc.professional_id = p.id
             LEFT JOIN categories c ON c.id = pc.category_id
             WHERE p.status = 'approved' AND p.is_available = 1";
@@ -73,6 +75,8 @@ try {
 
     $countSql = "SELECT COUNT(DISTINCT p.id)
                  FROM professionals p
+                 INNER JOIN users public_user ON public_user.id = p.user_id
+                     AND public_user.status = 'active' AND public_user.role = 'professional'
                  LEFT JOIN professional_categories pc ON pc.professional_id = p.id
                  LEFT JOIN categories c ON c.id = pc.category_id
                  WHERE p.status = 'approved' AND p.is_available = 1";
@@ -148,7 +152,7 @@ require __DIR__ . '/../app/views/partials/header.php';
             </div>
         </div>
 
-        <form class="search-filters" action="/profissionais.php" method="get" role="search">
+        <form class="search-filters" action="<?= htmlspecialchars(appUrl('/profissionais.php'), ENT_QUOTES, 'UTF-8') ?>" method="get" role="search">
             <label>
                 <span>Nome ou serviço</span>
                 <span class="filter-input"><?= iconSvg('search') ?><input type="search" name="q" value="<?= htmlspecialchars($query, ENT_QUOTES, 'UTF-8') ?>" placeholder="Ex.: eletricista"></span>
@@ -177,7 +181,7 @@ require __DIR__ . '/../app/views/partials/header.php';
             <input type="hidden" name="bairro" value="<?= htmlspecialchars($neighborhood, ENT_QUOTES, 'UTF-8') ?>">
             <button class="button button-primary" type="submit">Pesquisar</button>
             <?php if ($query !== '' || $city !== '' || $neighborhood !== '' || $categorySlug !== '' || $sort !== 'avaliacao'): ?>
-                <a class="button button-ghost" href="/profissionais.php">Limpar filtros</a>
+                <a class="button button-ghost" href="<?= htmlspecialchars(appUrl('/profissionais.php'), ENT_QUOTES, 'UTF-8') ?>">Limpar filtros</a>
             <?php endif; ?>
         </form>
 
@@ -216,7 +220,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                     ];
                     $queryString = http_build_query(array_filter($queryParams, static fn ($value) => $value !== ''));
                     ?>
-                    <a class="<?= $pageLink === $pageNumber ? 'is-active' : '' ?>" href="/profissionais.php?<?= htmlspecialchars($queryString, ENT_QUOTES, 'UTF-8') ?>" <?= $pageLink === $pageNumber ? 'aria-current="page"' : '' ?>><?= $pageLink ?></a>
+                    <a class="<?= $pageLink === $pageNumber ? 'is-active' : '' ?>" href="<?= htmlspecialchars(appUrl('/profissionais.php?' . $queryString), ENT_QUOTES, 'UTF-8') ?>" <?= $pageLink === $pageNumber ? 'aria-current="page"' : '' ?>><?= $pageLink ?></a>
                 <?php endfor; ?>
             </nav>
         <?php endif; ?>
